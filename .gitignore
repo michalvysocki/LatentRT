@@ -1,0 +1,21 @@
+# Build output
+/build/
+/out/
+
+# Agent task specs (local working files, not part of the project history)
+/tasks/
+
+# Personal Claude workflow (project rules live in AGENTS.md, which is committed)
+/CLAUDE.md
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Python (M2+)
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
