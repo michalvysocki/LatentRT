@@ -40,8 +40,10 @@ Planned later, do not create them until a task asks: `plan/` (planner library),
 
 ## Build and test
 
-Requirements (Homebrew): `cmake`, `clang-format`, `llvm` (for `clang-tidy`, which lives at
-`/opt/homebrew/opt/llvm/bin` and is not on PATH), and `gcc-arm-embedded` (cask).
+Requirements (Homebrew): `cmake`, `ninja`, `clang-format`, `llvm` (for `clang-tidy`, which
+lives at `/opt/homebrew/opt/llvm/bin` and is not on PATH), and `gcc-arm-embedded` (cask).
+Presets use Ninja. Do not use Unix Makefiles: macOS make 3.81 compares file times at
+1-second resolution and can skip rebuilds after quick edits.
 
 ```bash
 scripts/check.sh               # everything: format, clang-tidy, 3 host presets, Cortex-M4 build + guards
