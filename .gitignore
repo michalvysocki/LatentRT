@@ -2,9 +2,6 @@
 /build/
 /out/
 
-# Agent task specs (local working files, not part of the project history)
-/tasks/
-
 # Personal Claude workflow (project rules live in AGENTS.md, which is committed)
 /CLAUDE.md
 

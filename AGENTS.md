@@ -8,20 +8,18 @@ targets both microcontrollers and host machines.
 
 ## Roles
 
-- **Architecture and contracts** are decided by the project owner with Claude. They live in
+- **Architecture and contracts** are decided by the project owner. They live in
   `core/include/latentrt/lrt.h` (the public API contract), in this file and in the nested
   `AGENTS.md` files.
-- **Implementation** is done by Codex, one task at a time, from a spec in `tasks/`.
-- If a task seems to conflict with the contract, or the contract seems wrong or incomplete,
-  **do not change the contract and do not work around it**. Implement what you can and
-  describe the problem under "Contract questions" in your report.
+- Implementation happens in small, reviewed steps.
+- If a change seems to conflict with the contract, or the contract seems wrong or incomplete,
+  **stop and ask. Do not change the contract and do not work around it.**
 
-## Files you must not change unless the task explicitly says so
+## Files you must not change unless the owner explicitly asks
 
 - `core/include/latentrt/lrt.h`. Function signatures, public structs and documented semantics
-  are the contract. Private fields of `lrt_job_t` may change only when a task allows it.
-- `AGENTS.md`, `core/AGENTS.md`, `CLAUDE.md`, `LICENSE`, `README.md`
-- `tasks/` specs, except appending your report to the task you are working on.
+  are the contract.
+- `AGENTS.md`, `core/AGENTS.md`, `LICENSE`, `README.md`
 
 ## Repository layout
 
@@ -30,12 +28,11 @@ core/include/latentrt/lrt.h   public C11 API (contract)
 core/src/                     core implementation (C11)
 tests/core/                   core tests (C)
 tests/lrt_test.h              minimal test helper header
-cmake/                        toolchain files (arm-none-eabi.cmake)
-scripts/check.sh              the single "is it done?" check
-tasks/                        task specs (git-ignored, local)
+cmake/                        toolchain files (arm-none-eabi.cmake; from M1-01b)
+scripts/check.sh              the single "is it done?" check (from M1-01b)
 ```
 
-Planned later, do not create them until a task asks: `plan/` (planner library),
+Planned later, do not create them until they are needed: `plan/` (planner library),
 `python/` (exporter, reference models; uv + pytest), `examples/`, `benchmarks/`.
 
 ## Build and test
@@ -60,8 +57,8 @@ cmake --preset lint && cmake --build --preset lint              # clang-tidy on 
 cmake --preset cortex-m4 && cmake --build --preset cortex-m4    # cross build of core
 ```
 
-The host presets come from task M1-01, and `lint`, `cortex-m4` and `scripts/check.sh` come
-from task M1-01b. A command does not work until its task is done.
+The host presets come from M1-01. `lint`, `cortex-m4` and `scripts/check.sh` are added in
+M1-01b, and those commands do not work until then.
 
 ## Architecture rules (summary of closed decisions)
 
@@ -85,22 +82,17 @@ from task M1-01b. A command does not work until its task is done.
    `-ffast-math`. The core is built with `-ffp-contract=off`.
 7. **Prediction only.** LatentRT never commands actuators.
 
-## Definition of done (every task)
+## Definition of done (every change)
 
 - **`scripts/check.sh` passes.** It covers formatting, clang-tidy, warning-free builds and tests
   in `debug` / `asan-ubsan` / `release`, the Cortex-M4 cross build, and the no-allocation and
-  no-double guards. (Before M1-01b exists, the three host presets must build and pass `ctest`.)
-- New behaviour has tests, and every edge case named in the task has a test.
+  no-double guards. (Until M1-01b, the three host presets must build and pass `ctest`.)
+- New behaviour has tests, including its edge cases.
 - The code follows `core/AGENTS.md` for anything under `core/`.
-- A report is appended to the task file (see below).
 
-## Task workflow
+## Working style
 
-1. Read the task file in `tasks/`, the contract (`lrt.h`) and the relevant `AGENTS.md` files.
-2. Stay within the task's scope, and touch only the files it lists as in scope.
-3. Do not commit. Leave changes in the working tree for review.
-4. Append a `## Report` section to the task file with these parts:
-   - **Done**: what was implemented, file by file.
-   - **Commands run**: the exact build and test commands with a pass/fail summary.
-   - **Deviations**: anything that differs from the spec, and why.
-   - **Contract questions**: problems with `lrt.h` or the spec. Write "none" if there are none.
+- Work in small steps and stay within the scope of the current step.
+- Do not commit unless the owner asks.
+- Plans, decisions and notes live outside the repo. Do not add plan, spec or note files
+  (`PLAN.md`, `TODO.md`, `docs/plans/` and the like).
