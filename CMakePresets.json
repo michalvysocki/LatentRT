@@ -3,7 +3,7 @@
   "configurePresets": [
     {
       "name": "debug",
-      "generator": "Unix Makefiles",
+      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
