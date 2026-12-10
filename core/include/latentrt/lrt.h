@@ -28,8 +28,8 @@ extern "C" {
 
 typedef enum lrt_status {
     LRT_OK = 0,
-    LRT_RUNNING = 1,   /* work left                       */
-    LRT_DONE = 2,      /* all candidates evaluated        */
+    LRT_RUNNING = 1, /* work left                       */
+    LRT_DONE = 2,    /* all candidates evaluated        */
     LRT_CANCELLED = 3,
     LRT_NO_RESULT = 4, /* no valid completed candidate yet */
 
@@ -84,8 +84,7 @@ uint32_t lrt_model_max_unit_work(const lrt_model_t *model); /* max layer work   
  * float sum in that order. Pointers are valid only during the call. Callbacks
  * must be deterministic, must not mutate the job (see LRT_ERR_STATE), and their
  * run time is not counted as work. */
-typedef float (*lrt_stage_cost_fn)(const float *z_next, const float *a, uint32_t t,
-                                   void *ctx);
+typedef float (*lrt_stage_cost_fn)(const float *z_next, const float *a, uint32_t t, void *ctx);
 typedef float (*lrt_terminal_cost_fn)(const float *z_final, void *ctx);
 
 /* ---- Job ---------------------------------------------------------------- */
@@ -93,17 +92,17 @@ typedef float (*lrt_terminal_cost_fn)(const float *z_final, void *ctx);
 typedef enum lrt_cand_status {
     LRT_CAND_PENDING = 0, /* not started (or abandoned by cancel) */
     LRT_CAND_RUNNING = 1,
-    LRT_CAND_DONE = 2,    /* finite cost                          */
-    LRT_CAND_INVALID = 3  /* non-finite cost; never best          */
+    LRT_CAND_DONE = 2,   /* finite cost                          */
+    LRT_CAND_INVALID = 3 /* non-finite cost; never best          */
 } lrt_cand_status_t;
 
 /* Copied by lrt_job_begin, except `actions`, which is borrowed. */
 typedef struct lrt_job_config {
     const lrt_model_t *model;
-    const float *initial_state; /* [Z], copied into the arena               */
-    const float *actions;       /* [N][H][A]; unchanged until the job ends   */
-    uint32_t num_candidates;    /* N >= 1                                    */
-    uint32_t horizon;           /* H >= 1                                    */
+    const float *initial_state;         /* [Z], copied into the arena               */
+    const float *actions;               /* [N][H][A]; unchanged until the job ends   */
+    uint32_t num_candidates;            /* N >= 1                                    */
+    uint32_t horizon;                   /* H >= 1                                    */
     lrt_stage_cost_fn stage_cost;       /* required */
     lrt_terminal_cost_fn terminal_cost; /* optional */
     void *cost_ctx;
@@ -114,7 +113,7 @@ typedef struct lrt_result {
     float best_cost;        /* 0.0f if none                            */
     uint32_t num_completed; /* DONE + INVALID                          */
     uint32_t num_invalid;
-    bool is_final;          /* DONE or CANCELLED: result won't change  */
+    bool is_final; /* DONE or CANCELLED: result won't change  */
 } lrt_result_t;
 
 typedef struct lrt_stats {
@@ -160,16 +159,16 @@ typedef struct lrt_job {
 
 /* ---- Arena -------------------------------------------------------------- */
 
-#define LRT_ALIGN_UP(x) \
+#define LRT_ALIGN_UP(x)                                                                            \
     ((((size_t)(x)) + ((size_t)LRT_ARENA_ALIGN - 1u)) & ~((size_t)LRT_ARENA_ALIGN - 1u))
 
 /* Arena bytes, usable in static array sizes. Segments in order, each aligned:
  * buf_a[W], buf_b[W], z[Z], z0[Z] (float), costs[N] (float), status[N] (uint8),
  * where W = lrt_model_max_width(model). */
-#define LRT_JOB_ARENA_SIZE(max_width, state_dim, num_candidates)  \
-    (2u * LRT_ALIGN_UP((size_t)(max_width) * sizeof(float)) +      \
-     2u * LRT_ALIGN_UP((size_t)(state_dim) * sizeof(float)) +      \
-     LRT_ALIGN_UP((size_t)(num_candidates) * sizeof(float)) +      \
+#define LRT_JOB_ARENA_SIZE(max_width, state_dim, num_candidates)                                   \
+    (2u * LRT_ALIGN_UP((size_t)(max_width) * sizeof(float)) +                                      \
+     2u * LRT_ALIGN_UP((size_t)(state_dim) * sizeof(float)) +                                      \
+     LRT_ALIGN_UP((size_t)(num_candidates) * sizeof(float)) +                                      \
      LRT_ALIGN_UP((size_t)(num_candidates) * sizeof(uint8_t)))
 
 /* Same value as LRT_JOB_ARENA_SIZE; 0 if invalid, N == 0 or overflow. */
