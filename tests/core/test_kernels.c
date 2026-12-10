@@ -105,6 +105,51 @@ static void relu_applies_to_sum(void) {
     LRT_CHECK_FLOAT_BITS_EQ(y[0], 2.0f);
 }
 
+static void tanh_exact_values(void) {
+    const float W[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+    const float b[4] = {0.0f, -0.0f, 20.0f, -20.0f};
+    const lrt_layer_t layer = {1, 4, LRT_ACT_TANH, W, b};
+    const float x[1] = {-0.0f};
+    float y[4];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK_FLOAT_BITS_EQ(y[0], 0.0f);  /* 0 + -0 = +0 */
+    LRT_CHECK_FLOAT_BITS_EQ(y[1], -0.0f); /* -0 + -0 = -0, tanh keeps the sign */
+    LRT_CHECK_FLOAT_BITS_EQ(y[2], 1.0f);  /* saturated: 1 - tanh(20) is far below float eps */
+    LRT_CHECK_FLOAT_BITS_EQ(y[3], -1.0f);
+}
+
+static void tanh_is_odd(void) {
+    const float W[2] = {1.0f, -1.0f};
+    const float b[2] = {0.0f, 0.0f};
+    const lrt_layer_t layer = {1, 2, LRT_ACT_TANH, W, b};
+    const float x[1] = {0.5f};
+    float y[2];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK_FLOAT_BITS_EQ(y[1], -y[0]);
+    LRT_CHECK_NEAR(y[0], 0.46211715726f, 1e-6f); /* tanh(0.5) */
+}
+
+/* Like ReLU, tanh acts on the whole sum: tanh(0.25 + 0.25), not tanh(0.25) + tanh(0.25). */
+static void tanh_applies_to_sum(void) {
+    const float W[2] = {1.0f, 1.0f};
+    const float b[1] = {0.0f};
+    const lrt_layer_t layer = {2, 1, LRT_ACT_TANH, W, b};
+    const float x[2] = {0.25f, 0.25f};
+    float y[1];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK_NEAR(y[0], 0.46211715726f, 1e-6f);
+}
+
+static void tanh_passes_nan(void) {
+    const float W[1] = {1.0f};
+    const float b[1] = {0.0f};
+    const lrt_layer_t layer = {1, 1, LRT_ACT_TANH, W, b};
+    const float x[1] = {NAN};
+    float y[1];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK(isnan(y[0]));
+}
+
 int main(void) {
     LRT_RUN(hand_computed);
     LRT_RUN(bias_comes_first);
@@ -115,5 +160,9 @@ int main(void) {
     LRT_RUN(relu_passes_nan);
     LRT_RUN(relu_keeps_negative_zero);
     LRT_RUN(relu_applies_to_sum);
+    LRT_RUN(tanh_exact_values);
+    LRT_RUN(tanh_is_odd);
+    LRT_RUN(tanh_applies_to_sum);
+    LRT_RUN(tanh_passes_nan);
     LRT_TEST_MAIN_END();
 }
