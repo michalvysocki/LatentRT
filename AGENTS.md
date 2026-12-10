@@ -28,8 +28,8 @@ core/include/latentrt/lrt.h   public C11 API (contract)
 core/src/                     core implementation (C11)
 tests/core/                   core tests (C)
 tests/lrt_test.h              minimal test helper header
-cmake/                        toolchain files (arm-none-eabi.cmake; from M1-01b)
-scripts/check.sh              the single "is it done?" check (from M1-01b)
+cmake/                        toolchain files (arm-none-eabi.cmake)
+scripts/check.sh              the single "is it done?" check
 ```
 
 Planned later, do not create them until they are needed: `plan/` (planner library),
@@ -37,13 +37,12 @@ Planned later, do not create them until they are needed: `plan/` (planner librar
 
 ## Build and test
 
-Requirements (Homebrew): `cmake`, `ninja`, `clang-format`, `llvm` (for `clang-tidy`, which
-lives at `/opt/homebrew/opt/llvm/bin` and is not on PATH), and `gcc-arm-embedded` (cask).
+Requirements (Homebrew): `cmake`, `ninja`, `clang-format` and `gcc-arm-embedded` (cask).
 Presets use Ninja. Do not use Unix Makefiles: macOS make 3.81 compares file times at
 1-second resolution and can skip rebuilds after quick edits.
 
 ```bash
-scripts/check.sh               # everything: format, clang-tidy, 3 host presets, Cortex-M4 build + guards
+scripts/check.sh               # everything: format, 3 host presets, Cortex-M4 build + guards
 scripts/check.sh --fix-format  # apply clang-format to core/ and tests/
 ```
 
@@ -53,12 +52,8 @@ Single presets, for a faster loop while working:
 cmake --preset debug && cmake --build --preset debug && ctest --preset debug
 cmake --preset asan-ubsan && cmake --build --preset asan-ubsan && ctest --preset asan-ubsan
 cmake --preset release && cmake --build --preset release && ctest --preset release
-cmake --preset lint && cmake --build --preset lint              # clang-tidy on core
 cmake --preset cortex-m4 && cmake --build --preset cortex-m4    # cross build of core
 ```
-
-The host presets come from M1-01. `lint`, `cortex-m4` and `scripts/check.sh` are added in
-M1-01b, and those commands do not work until then.
 
 ## Architecture rules (summary of closed decisions)
 
@@ -84,9 +79,9 @@ M1-01b, and those commands do not work until then.
 
 ## Definition of done (every change)
 
-- **`scripts/check.sh` passes.** It covers formatting, clang-tidy, warning-free builds and tests
-  in `debug` / `asan-ubsan` / `release`, the Cortex-M4 cross build, and the no-allocation and
-  no-double guards. (Until M1-01b, the three host presets must build and pass `ctest`.)
+- **`scripts/check.sh` passes.** It covers formatting, warning-free builds and tests in
+  `debug` / `asan-ubsan` / `release`, the Cortex-M4 cross build, and the no-allocation and
+  no-double guards.
 - New behaviour has tests, including its edge cases.
 - The code follows `core/AGENTS.md` for anything under `core/`.
 
