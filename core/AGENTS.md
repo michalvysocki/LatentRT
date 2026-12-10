@@ -26,8 +26,8 @@ to code in `tests/` where it is noted.
 - The dense kernel must follow the exact summation order in `lrt.h`: `acc = b[j]`, then
   `acc += W[j*in+i] * x[i]` for i ascending. Do not reorder, unroll into multiple
   accumulators, or vectorise in a way that changes the order.
-- ReLU is `x > 0.0f ? x : 0.0f`. Specify NaN behaviour in a comment and keep it the same
-  everywhere.
+- ReLU is `x < 0.0f ? 0.0f : x`: NaN passes through, so a broken candidate still ends up
+  INVALID. Keep it the same everywhere.
 - Determinism across chunking is the central property. A chunked run and a single-call run must
   produce identical bits.
 

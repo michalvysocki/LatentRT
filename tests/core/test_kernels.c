@@ -3,6 +3,7 @@
  */
 #include "lrt_internal.h"
 #include "lrt_test.h"
+#include <math.h>
 
 static void hand_computed(void) {
     const float W[6] = {1.0f, 2.0f, 3.0f, -1.0f, 0.5f, 0.0f};
@@ -62,11 +63,57 @@ static void writes_only_out_elements(void) {
     LRT_CHECK_FLOAT_BITS_EQ(y[3], -7.0f);
 }
 
+static void relu_clamps_negative_sum_and_preserves_positive_sum(void) {
+    const float W[2] = {-1.0f, 1.0f};
+    const float b[2] = {0.0f, 0.0f};
+    const lrt_layer_t layer = {1, 2, LRT_ACT_RELU, W, b};
+    const float x[1] = {2.0f};
+    float y[2];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK_FLOAT_BITS_EQ(y[0], 0.0f);
+    LRT_CHECK_FLOAT_BITS_EQ(y[1], 2.0f);
+}
+
+static void relu_passes_nan(void) {
+    const float W[1] = {1.0f};
+    const float b[1] = {0.0f};
+    const lrt_layer_t layer = {1, 1, LRT_ACT_RELU, W, b};
+    const float nan_input[1] = {NAN};
+    float y[1];
+    lrt__dense(&layer, nan_input, y);
+    LRT_CHECK(isnan(y[0]));
+}
+
+static void relu_keeps_negative_zero(void) {
+    const float W[1] = {1.0f};
+    /* A negative-zero bias keeps the sum negative zero: -0 + -0 = -0. */
+    const float b[1] = {-0.0f};
+    const lrt_layer_t layer = {1, 1, LRT_ACT_RELU, W, b};
+    const float negative_zero[1] = {-0.0f};
+    float y[1];
+    lrt__dense(&layer, negative_zero, y);
+    LRT_CHECK_FLOAT_BITS_EQ(y[0], -0.0f);
+}
+
+static void relu_applies_to_sum(void) {
+    const float W[2] = {1.0f, 1.0f};
+    const float b[1] = {0.0f};
+    const lrt_layer_t layer = {2, 1, LRT_ACT_RELU, W, b};
+    const float x[2] = {-1.0f, 3.0f};
+    float y[1];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK_FLOAT_BITS_EQ(y[0], 2.0f);
+}
+
 int main(void) {
     LRT_RUN(hand_computed);
     LRT_RUN(bias_comes_first);
     LRT_RUN(inputs_in_index_order);
     LRT_RUN(no_fused_multiply_add);
     LRT_RUN(writes_only_out_elements);
+    LRT_RUN(relu_clamps_negative_sum_and_preserves_positive_sum);
+    LRT_RUN(relu_passes_nan);
+    LRT_RUN(relu_keeps_negative_zero);
+    LRT_RUN(relu_applies_to_sum);
     LRT_TEST_MAIN_END();
 }
