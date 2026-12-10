@@ -10,6 +10,10 @@ set(lrt_c_options
     -Wstrict-prototypes -Wcast-qual -ffp-contract=off
 )
 
-enable_testing()
+option(LRT_BUILD_TESTS "Build the tests (off for bare-metal cross builds)" ON)
+
 add_subdirectory(core)
-add_subdirectory(tests)
+if(LRT_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
