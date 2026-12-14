@@ -38,7 +38,8 @@ static void inputs_in_index_order(void) {
 }
 
 /* (1 + 2^-12)^2 = 1 + 2^-11 + 2^-24. Rounded to float it is 1 + 2^-11, so a separate multiply
- * and add gives 0; a fused multiply-add keeps the 2^-24. Fails if -ffp-contract=off is lost. */
+ * and add gives 0; a fused multiply-add keeps the 2^-24. Fails if -ffp-contract=off is lost,
+ * but only in an optimised build: at -O0 nothing is fused, so the release preset catches it. */
 static void no_fused_multiply_add(void) {
     const float W[1] = {0x1.001p0f};
     const float b[1] = {-0x1.002p0f};
@@ -118,6 +119,9 @@ static void tanh_exact_values(void) {
     LRT_CHECK_FLOAT_BITS_EQ(y[3], -1.0f);
 }
 
+/* The bit-exact symmetry checks the platform libm, not the kernel: C does not require tanhf to be
+ * exactly odd. It holds for the libm we test on; on another one this may fail with a correct
+ * kernel. */
 static void tanh_is_odd(void) {
     const float W[2] = {1.0f, -1.0f};
     const float b[2] = {0.0f, 0.0f};
