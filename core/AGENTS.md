@@ -62,3 +62,5 @@ to code in `tests/` where it is noted.
   checked by hand.
 - Compare floats bit-exactly (`memcmp`) whenever determinism is the property being tested.
   Use a tolerance only for checks against mathematically exact values.
+- Some bugs show only in one build: a lost `-ffp-contract=off` only in `release`, `double` only
+  in the Cortex-M4 symbol guard. Never drop a preset from `scripts/check.sh`.
