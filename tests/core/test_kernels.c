@@ -150,6 +150,29 @@ static void tanh_passes_nan(void) {
     LRT_CHECK(isnan(y[0]));
 }
 
+/* As in PyTorch, overflow to +-inf may be masked by ReLU/tanh; only NaN always passes. */
+static void relu_infinities(void) {
+    const float W[2] = {1.0f, -1.0f};
+    const float b[2] = {0.0f, 0.0f};
+    const lrt_layer_t layer = {1, 2, LRT_ACT_RELU, W, b};
+    const float x[1] = {INFINITY};
+    float y[2];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK_FLOAT_BITS_EQ(y[0], INFINITY);
+    LRT_CHECK_FLOAT_BITS_EQ(y[1], 0.0f);
+}
+
+static void tanh_infinities(void) {
+    const float W[2] = {1.0f, -1.0f};
+    const float b[2] = {0.0f, 0.0f};
+    const lrt_layer_t layer = {1, 2, LRT_ACT_TANH, W, b};
+    const float x[1] = {INFINITY};
+    float y[2];
+    lrt__dense(&layer, x, y);
+    LRT_CHECK_FLOAT_BITS_EQ(y[0], 1.0f);
+    LRT_CHECK_FLOAT_BITS_EQ(y[1], -1.0f);
+}
+
 int main(void) {
     LRT_RUN(hand_computed);
     LRT_RUN(bias_comes_first);
@@ -164,5 +187,7 @@ int main(void) {
     LRT_RUN(tanh_is_odd);
     LRT_RUN(tanh_applies_to_sum);
     LRT_RUN(tanh_passes_nan);
+    LRT_RUN(relu_infinities);
+    LRT_RUN(tanh_infinities);
     LRT_TEST_MAIN_END();
 }

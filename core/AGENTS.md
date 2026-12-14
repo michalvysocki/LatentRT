@@ -27,7 +27,8 @@ to code in `tests/` where it is noted.
   `acc += W[j*in+i] * x[i]` for i ascending. Do not reorder, unroll into multiple
   accumulators, or vectorise in a way that changes the order.
 - ReLU is `x < 0.0f ? 0.0f : x`: NaN passes through, so a broken candidate still ends up
-  INVALID. Keep it the same everywhere.
+  INVALID. Keep it the same everywhere. Only NaN is guaranteed to reach the cost: ReLU maps -inf
+  to 0 and tanh maps +-inf to +-1, as in PyTorch.
 - Determinism across chunking is the central property. A chunked run and a single-call run must
   produce identical bits.
 
