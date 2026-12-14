@@ -42,6 +42,8 @@ typedef enum lrt_status {
 
 /* ---- Model -------------------------------------------------------------- */
 
+/* RELU: x < 0 ? 0 : x, so NaN and -0.0 pass and -inf becomes +0. TANH: tanhf, so +-inf becomes
+ * +-1; the last bit may differ between platforms. Only NaN is sure to reach the cost. */
 typedef enum lrt_act { LRT_ACT_NONE = 0, LRT_ACT_RELU = 1, LRT_ACT_TANH = 2 } lrt_act_t;
 
 /* Dense layer y = act(W x + b). W is [out][in] row-major (nn.Linear layout).
